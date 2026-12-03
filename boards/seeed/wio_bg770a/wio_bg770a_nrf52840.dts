@@ -43,6 +43,29 @@
 		status = "disabled";
 	};
 
+	/*
+	 * Grove - Digital / Analog。ピン 0 が Grove の 1 番 (黄)、1 が 2 番 (白)。
+	 * Grove の機器は <&grove_d 0 GPIO_ACTIVE_HIGH> のように参照する
+	 */
+	grove_d: grove_d {
+		compatible = "grove-header";
+		#gpio-cells = <2>;
+		gpio-map-mask = <0xffffffff 0xffffffc0>;
+		gpio-map-pass-thru = <0 0x3f>;
+		gpio-map = <0 0 &gpio0 30 0>,
+			   <1 0 &gpio0 31 0>;
+	};
+
+	/* AIN4 / AIN5 だが GPIO としても使える */
+	grove_a: grove_a {
+		compatible = "grove-header";
+		#gpio-cells = <2>;
+		gpio-map-mask = <0xffffffff 0xffffffc0>;
+		gpio-map-pass-thru = <0 0x3f>;
+		gpio-map = <0 0 &gpio0 28 0>,
+			   <1 0 &gpio0 29 0>;
+	};
+
 	aliases {
 		led0 = &led0;
 		sw0 = &button0;
@@ -83,7 +106,7 @@
 };
 
 /* Grove - UART */
-&uart0 {
+grove_uart: &uart0 {
 	compatible = "nordic,nrf-uarte";
 	current-speed = <115200>;
 	pinctrl-0 = <&uart0_default>;
@@ -114,7 +137,7 @@
 };
 
 /* Grove - I2C */
-&i2c0 {
+grove_i2c: &i2c0 {
 	compatible = "nordic,nrf-twim";
 	pinctrl-0 = <&i2c0_default>;
 	pinctrl-1 = <&i2c0_sleep>;
