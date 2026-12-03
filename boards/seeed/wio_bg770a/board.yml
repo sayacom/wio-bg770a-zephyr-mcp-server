@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+
+board:
+  name: wio_bg770a
+  full_name: Wio BG770A
+  vendor: seeed
+  socs:
+    - name: nrf52840
+  revision:
+    format: major.minor.patch
+    default: "1.1.0"
+    revisions:
+      - name: "1.0.0"
+      - name: "1.1.0"

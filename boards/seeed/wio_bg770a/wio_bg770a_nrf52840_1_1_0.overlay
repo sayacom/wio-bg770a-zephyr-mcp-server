@@ -1,0 +1,26 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Wio BG770A v1.1: Grove 電源イネーブルは High アクティブ。
+ * DC/DC は Arduino BSP と同じく PFM/PWM 自動・1.25MHz 側に固定する。
+ */
+
+&vgrove {
+	enable-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>;
+	status = "okay";
+};
+
+&gpio0 {
+	dcdc-mode-hog {
+		gpio-hog;
+		gpios = <15 GPIO_ACTIVE_HIGH>;
+		output-low;
+	};
+
+	dcdc-fsel-hog {
+		gpio-hog;
+		gpios = <16 GPIO_ACTIVE_HIGH>;
+		output-low;
+	};
+};

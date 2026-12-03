@@ -1,0 +1,131 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Seeed Wio BG770A: nRF52840 + Quectel BG770A。
+ * Adafruit nRF52 Bootloader (S140 v7) 前提のため、アプリは 0x27000 から配置する。
+ * 版差分 (Grove 電源の極性、DC/DC 制御ピン) は wio_bg770a_nrf52840_<rev>.overlay 側。
+ */
+
+/dts-v1/;
+#include <nordic/nrf52840_qiaa.dtsi>
+#include <nordic/nrf52840_partition_uf2_sdv7.dtsi>
+#include "wio_bg770a_nrf52840-pinctrl.dtsi"
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+	model = "Seeed Wio BG770A";
+	compatible = "seeed,wio-bg770a";
+
+	leds {
+		compatible = "gpio-leds";
+
+		led0: led_0 {
+			gpios = <&gpio0 6 GPIO_ACTIVE_HIGH>;
+			label = "User LED";
+		};
+	};
+
+	buttons {
+		compatible = "gpio-keys";
+
+		button0: button_0 {
+			gpios = <&gpio1 2 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "User button";
+			zephyr,code = <INPUT_KEY_0>;
+		};
+	};
+
+	/* Grove コネクタ電源。enable-gpios の極性は版ごとの overlay で与える */
+	vgrove: vgrove {
+		compatible = "regulator-fixed";
+		regulator-name = "vgrove";
+		status = "disabled";
+	};
+
+	aliases {
+		led0 = &led0;
+		sw0 = &button0;
+		modem-uart = &uart1;
+		modem = &modem;
+		watchdog0 = &wdt0;
+	};
+};
+
+&uicr {
+	gpio-as-nreset;
+};
+
+&adc {
+	status = "okay";
+};
+
+&gpiote {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&gpio1 {
+	status = "okay";
+
+	/*
+	 * BG770A MAIN_DTR。Arduino ライブラリと同じく Low 固定にしておく
+	 * (DTR によるスリープ制御は使わない)。
+	 */
+	modem-dtr-hog {
+		gpio-hog;
+		gpios = <4 GPIO_ACTIVE_HIGH>;
+		output-low;
+	};
+};
+
+/* Grove - UART */
+&uart0 {
+	compatible = "nordic,nrf-uarte";
+	current-speed = <115200>;
+	pinctrl-0 = <&uart0_default>;
+	pinctrl-1 = <&uart0_sleep>;
+	pinctrl-names = "default", "sleep";
+	status = "okay";
+};
+
+/* BG770A main UART */
+&uart1 {
+	compatible = "nordic,nrf-uarte";
+	current-speed = <115200>;
+	hw-flow-control;
+	pinctrl-0 = <&uart1_default>;
+	pinctrl-1 = <&uart1_sleep>;
+	pinctrl-names = "default", "sleep";
+	status = "okay";
+
+	modem: modem {
+		compatible = "quectel,bg770";
+		/* PWRKEY / RESET_N は nRF からオープンドレインで Low に引く */
+		mdm-power-gpios = <&gpio1 1 (GPIO_OPEN_DRAIN | GPIO_ACTIVE_LOW)>;
+		mdm-reset-gpios = <&gpio1 15 (GPIO_OPEN_DRAIN | GPIO_ACTIVE_LOW)>;
+		/* VDD_EXT: モジュール起動中は Low (Arduino 側 isActive() = !read()) */
+		mdm-status-gpios = <&gpio1 3 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+		status = "okay";
+	};
+};
+
+/* Grove - I2C */
+&i2c0 {
+	compatible = "nordic,nrf-twim";
+	pinctrl-0 = <&i2c0_default>;
+	pinctrl-1 = <&i2c0_sleep>;
+	pinctrl-names = "default", "sleep";
+	status = "okay";
+};
+
+zephyr_udc0: &usbd {
+	compatible = "nordic,nrf-usbd";
+	status = "okay";
+};
+
+/* コンソール/シェルは USB CDC ACM */
+#include <../boards/common/usb/cdc_acm_serial.dtsi>

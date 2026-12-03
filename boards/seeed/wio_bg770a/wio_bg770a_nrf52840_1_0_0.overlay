@@ -1,0 +1,11 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Wio BG770A v1.0: Grove 電源イネーブルは Low アクティブ。
+ */
+
+&vgrove {
+	enable-gpios = <&gpio0 3 GPIO_ACTIVE_LOW>;
+	status = "okay";
+};

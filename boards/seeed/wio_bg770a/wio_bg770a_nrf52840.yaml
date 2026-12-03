@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+
+identifier: wio_bg770a/nrf52840
+name: Wio BG770A
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+ram: 256
+flash: 788
+supported:
+  - adc
+  - gpio
+  - i2c
+  - uart
+  - usbd
+  - modem
+vendor: seeed
