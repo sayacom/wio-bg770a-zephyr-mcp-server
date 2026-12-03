@@ -9,4 +9,5 @@ project(bg770a_mcp)
 target_sources(app PRIVATE
 	src/main.c
 	src/clock_sync.c
+	src/bootloader.c
 )
