@@ -38,6 +38,45 @@ config APP_SNTP_RESYNC_INTERVAL_S
 	  The realtime clock drifts with the 32.768 kHz crystal, so it is
 	  resynced periodically while the link is up.
 
+menu "Sensing task"
+
+config APP_SENSING_AUTOSTART
+	bool "Start the sensing task at boot"
+	default y
+	help
+	  Otherwise start it with "app start" from the shell.
+
+config APP_SENSING_INTERVAL_MS
+	int "Polling interval in milliseconds"
+	default 1000
+
+config APP_SENSING_STACK_SIZE
+	int "Stack size of the sensing thread"
+	default 2048
+
+config APP_SENSING_THREAD_PRIORITY
+	int "Priority of the sensing thread"
+	default 7
+
+config APP_SENSING_QUEUE_SIZE
+	int "Number of pending requests to the sensing task"
+	default 8
+
+config APP_SOURCE_DIE_TEMP
+	bool "nRF52840 die temperature"
+	default y
+	depends on DT_HAS_NORDIC_NRF_TEMP_ENABLED
+	select SENSOR
+
+config APP_SOURCE_BUTTON
+	bool "On-board user button (sw0)"
+	default y
+	depends on $(dt_alias_enabled,sw0)
+	select INPUT
+	select GPIO
+
+endmenu
+
 endmenu
 
 source "Kconfig.zephyr"

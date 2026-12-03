@@ -10,4 +10,13 @@ target_sources(app PRIVATE
 	src/main.c
 	src/clock_sync.c
 	src/bootloader.c
+	src/sensing.c
 )
+
+# センサ等のソース (Kconfig で選ぶ)
+target_sources_ifdef(CONFIG_APP_SOURCE_DIE_TEMP app PRIVATE src/sources/die_temp.c)
+target_sources_ifdef(CONFIG_APP_SOURCE_BUTTON app PRIVATE src/sources/button.c)
+
+# SENSING_SOURCE_DEFINE / SENSING_RECORD_DEFINE の置き場所
+zephyr_linker_sources(SECTIONS sensing-sections-rom.ld)
+zephyr_linker_sources(DATA_SECTIONS sensing-sections-ram.ld)
