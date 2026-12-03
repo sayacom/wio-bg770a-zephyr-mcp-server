@@ -23,7 +23,11 @@ target_sources_ifdef(CONFIG_APP_SOURCE_BAROMETER app PRIVATE src/sources/baromet
 if(CONFIG_APP_SOURCE_BUTTON OR CONFIG_APP_SOURCE_GROVE_KEYS)
   target_sources(app PRIVATE src/sources/keys.c)
 endif()
+if(CONFIG_APP_OUTPUT_LED OR CONFIG_APP_OUTPUT_GROVE)
+  target_sources(app PRIVATE src/sources/gpio_outputs.c)
+endif()
+target_sources_ifdef(CONFIG_APP_OUTPUT_GROVE_PWM app PRIVATE src/sources/pwm_outputs.c)
 
-# SENSING_SOURCE_DEFINE / SENSING_RECORD_DEFINE の置き場所
+# SENSING_SOURCE_DEFINE / SENSING_OUTPUT_DEFINE / SENSING_RECORD_DEFINE の置き場所
 zephyr_linker_sources(SECTIONS sensing-sections-rom.ld)
 zephyr_linker_sources(DATA_SECTIONS sensing-sections-ram.ld)

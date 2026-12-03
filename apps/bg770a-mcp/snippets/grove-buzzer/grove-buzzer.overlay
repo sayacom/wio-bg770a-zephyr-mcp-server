@@ -1,0 +1,50 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	/* 子の label が出力とレコードの名前になる (src/sources/pwm_outputs.c) */
+	grove_pwm_outputs: grove_pwm_outputs {
+		compatible = "pwm-leds";
+
+		grove_buzzer: grove_buzzer {
+			/* 2 kHz */
+			pwms = <&pwm0 0 PWM_USEC(500) PWM_POLARITY_NORMAL>;
+			label = "buzzer";
+		};
+	};
+};
+
+/*
+ * PWM のピンは pinctrl で決まるので Grove のコネクタ (grove_d) では書けない。
+ * Grove - Digital の 1 番 (P0.30)。別のポートにつなぐならピン番号を変える
+ */
+&pinctrl {
+	grove_pwm0_default: grove_pwm0_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 30)>;
+		};
+	};
+
+	grove_pwm0_sleep: grove_pwm0_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 30)>;
+			low-power-enable;
+		};
+	};
+};
+
+&pwm0 {
+	pinctrl-0 = <&grove_pwm0_default>;
+	pinctrl-1 = <&grove_pwm0_sleep>;
+	pinctrl-names = "default", "sleep";
+	status = "okay";
+};
+
+&vgrove {
+	regulator-boot-on;
+	startup-delay-us = <10000>;
+};

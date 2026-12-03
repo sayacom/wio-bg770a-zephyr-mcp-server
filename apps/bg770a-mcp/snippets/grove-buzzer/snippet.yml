@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+#
+# Grove の Digital ポートに Grove - Buzzer をつなぐ。
+# パッシブ (Grove Beginner Kit) でも鳴るよう PWM で駆動する
+
+name: grove-buzzer
+append:
+  EXTRA_DTC_OVERLAY_FILE: grove-buzzer.overlay

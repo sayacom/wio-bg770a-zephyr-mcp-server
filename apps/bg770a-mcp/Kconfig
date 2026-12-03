@@ -62,6 +62,10 @@ config APP_SENSING_QUEUE_SIZE
 	int "Number of pending requests to the sensing task"
 	default 8
 
+config APP_SENSING_MAX_OUTPUTS
+	int "Maximum number of outputs"
+	default 8
+
 config APP_SOURCE_DIE_TEMP
 	bool "nRF52840 die temperature"
 	default y
@@ -101,6 +105,36 @@ config APP_SOURCE_GROVE_KEYS
 	help
 	  Select the devices with a snippet, e.g. -S grove-button or
 	  -S grove-magnet.
+
+config APP_OUTPUT_LED
+	bool "On-board LED (led0) as an output"
+	default y
+	depends on $(dt_alias_enabled,led0)
+	select GPIO
+
+config APP_OUTPUT_GROVE
+	bool "Grove digital outputs (children of grove_outputs)"
+	default y
+	depends on $(dt_nodelabel_enabled,grove_outputs)
+	select GPIO
+	help
+	  Devices switched by a plain GPIO level, such as a relay. Add them
+	  as children of a gpio-leds node labeled grove_outputs.
+
+config APP_OUTPUT_GROVE_PWM
+	bool "Grove PWM outputs (children of grove_pwm_outputs)"
+	default y
+	depends on $(dt_nodelabel_enabled,grove_pwm_outputs)
+	select PWM
+	help
+	  Select the devices with a snippet, e.g. -S grove-buzzer.
+
+config APP_GROVE_OUTPUT_MAX_ON_MS
+	int "Longest time a Grove output stays on in milliseconds"
+	default 5000
+	help
+	  Grove outputs such as the buzzer are switched off after this time
+	  even when no duration is given. 0 means no limit.
 
 endmenu
 

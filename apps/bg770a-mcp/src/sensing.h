@@ -63,6 +63,37 @@ struct sensing_source {
 		.poll = _poll,                                                                     \
 	}
 
+struct sensing_output {
+	const char *name;
+	/* 起動時に 1 回 (センシングタスクのスレッド)。負の値を返した出力は使えない */
+	int (*init)(const struct sensing_output *out);
+	/* 出力を切り替える (センシングタスクのスレッド) */
+	int (*set)(const struct sensing_output *out, bool on);
+	/* 状態 (1 = on) を持つレコード */
+	struct sensing_record *rec;
+	/* on のまま置ける最長時間 (ms)。0 なら制限なし */
+	uint32_t max_on_ms;
+	const void *config;
+};
+
+#define SENSING_OUTPUT_DEFINE(_var, _name, _init, _set, _rec, _max_on_ms, _config)                 \
+	static const STRUCT_SECTION_ITERABLE(sensing_output, _var) = {                             \
+		.name = _name,                                                                     \
+		.init = _init,                                                                     \
+		.set = _set,                                                                       \
+		.rec = _rec,                                                                       \
+		.max_on_ms = _max_on_ms,                                                           \
+		.config = _config,                                                                 \
+	}
+
+/*
+ * 出力を切り替える (どのスレッドからでもよい。センシングタスクでの実行を待つ)。
+ * duration_ms が 0 でなければ、on にしてその時間後に off に戻す。
+ * max_on_ms のある出力は、duration_ms を省いても max_on_ms で off に戻す。
+ * 名前が無ければ -ENOENT、タスクが止まっていれば -EBUSY。
+ */
+int sensing_output_set(const char *name, bool on, uint32_t duration_ms);
+
 /* 以下のレコード更新はセンシングタスクのスレッドから呼ぶ */
 void sensing_record_set(struct sensing_record *rec, double value);
 void sensing_record_error(struct sensing_record *rec, int err);
