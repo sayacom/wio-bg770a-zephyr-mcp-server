@@ -8,6 +8,7 @@
  * - list_sensors: 全レコードを 1 行ずつ (名前: 値 単位)
  * - get_sensor:   名前を指定して 1 件を JSON で (経過時間と取得時刻つき)
  * - control:      出力 (LED、ブザー等) を on / off する。duration_ms で自動的に off
+ * - send_to_unified_endpoint: 今の値を SORACOM Unified Endpoint に送る (60 秒に 1 回まで)
  *
  * v4.5 の MCP ライブラリはツールの結果を 255 バイトで切る (mcp_json.h の
  * MCP_MAX_TEXT_LEN) ので、list_sensors は収まらない分を offset で続きから返す。
@@ -25,6 +26,7 @@
 #include <zephyr/net/mcp/mcp_server_http.h>
 
 #include "sensing.h"
+#include "unified_endpoint.h"
 
 LOG_MODULE_REGISTER(app_mcp, LOG_LEVEL_INF);
 
@@ -302,6 +304,21 @@ static int control_cb(enum mcp_tool_event_type event, const char *arguments,
 	return respond(execution_token, buf, false);
 }
 
+static int send_to_ue_cb(enum mcp_tool_event_type event, const char *arguments,
+			 const char *execution_token)
+{
+	char buf[RESULT_MAX_LEN + 1];
+	int ret;
+
+	if (event == MCP_TOOL_CANCEL_REQUEST) {
+		return cancel_ack(execution_token);
+	}
+
+	ret = app_ue_send(buf, sizeof(buf));
+
+	return respond(execution_token, buf, ret < 0);
+}
+
 /*
  * tools/list は全ツールの name / description / inputSchema を 1024 バイト
  * (mcp_json.h の MCP_MAX_JSON_CHUNK_LEN) に詰める。超えると応答が返らないので短く書く
@@ -311,9 +328,9 @@ static struct mcp_tool_record list_sensors_tool = {
 		.name = "list_sensors",
 		.input_schema = "{\"type\":\"object\",\"properties\":{\"offset\":{\"type\":"
 				"\"integer\"}}}",
-		.description = "Latest value of every sensor and output, one per line as name: "
-			       "value unit, or no_data / error code. If the last line is more, "
-			       "call again with that offset.",
+		.description = "Every sensor and output, one per line as name: value unit "
+			       "(or no_data / error code). If the last line is more, call again "
+			       "with that offset.",
 	},
 	.callback = list_sensors_cb,
 };
@@ -323,8 +340,8 @@ static struct mcp_tool_record get_sensor_tool = {
 		.name = "get_sensor",
 		.input_schema = "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":"
 				"\"string\"}},\"required\":[\"name\"]}",
-		.description = "One sensor or output by name as JSON: status (ok, no_data, error), "
-			       "value, unit, age_s since reading, time (UTC).",
+		.description = "One sensor or output by name as JSON with status, value, unit, "
+			       "age_s and time (UTC).",
 	},
 	.callback = get_sensor_cb,
 };
@@ -353,14 +370,24 @@ static int control_tool_build(void)
 		first = false;
 	}
 
-	out_append(&desc, ") on or off. With duration_ms it turns off again after that time. "
-			  "Grove outputs stop after %d ms anyway.",
+	out_append(&desc, ") on or off. duration_ms turns it off after that time; Grove "
+			  "outputs stop after %d ms anyway.",
 		   CONFIG_APP_GROVE_OUTPUT_MAX_ON_MS);
 	out_append(&schema, "]},\"action\":{\"enum\":[\"on\",\"off\"]},\"duration_ms\":"
 			    "{\"type\":\"integer\"}},\"required\":[\"device\",\"action\"]}");
 
 	return ((desc.pos < desc.len) && (schema.pos < schema.len)) ? 0 : -ENOSPC;
 }
+
+static struct mcp_tool_record send_to_ue_tool = {
+	.metadata = {
+		.name = "send_to_unified_endpoint",
+		.input_schema = "{\"type\":\"object\",\"properties\":{}}",
+		.description = "Send the ok values to SORACOM (e.g. Harvest Data). Once per "
+			       STRINGIFY(CONFIG_APP_UE_MIN_INTERVAL_S) " s at most.",
+	},
+	.callback = send_to_ue_cb,
+};
 
 int app_mcp_start(void)
 {
@@ -387,6 +414,9 @@ int app_mcp_start(void)
 		if (ret == 0) {
 			ret = mcp_server_add_tool(server, &control_tool);
 		}
+	}
+	if ((ret == 0) && IS_ENABLED(CONFIG_APP_UNIFIED_ENDPOINT)) {
+		ret = mcp_server_add_tool(server, &send_to_ue_tool);
 	}
 	if (ret < 0) {
 		return ret;

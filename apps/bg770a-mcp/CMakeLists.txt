@@ -16,6 +16,7 @@ target_sources(app PRIVATE
 	src/sensing.c
 )
 target_sources_ifdef(CONFIG_MCP_SERVER app PRIVATE src/mcp.c)
+target_sources_ifdef(CONFIG_APP_UNIFIED_ENDPOINT app PRIVATE src/unified_endpoint.c)
 
 # センサ等のソース (Kconfig で選ぶ)
 target_sources_ifdef(CONFIG_APP_SOURCE_DIE_TEMP app PRIVATE src/sources/die_temp.c)
