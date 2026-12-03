@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+#
+# Grove の Digital ポートに Grove - Magnetic Switch (磁石が近いと High) をつなぐ
+
+name: grove-magnet
+append:
+  EXTRA_DTC_OVERLAY_FILE: grove-magnet.overlay

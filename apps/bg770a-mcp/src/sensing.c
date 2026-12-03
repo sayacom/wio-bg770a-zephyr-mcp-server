@@ -228,7 +228,7 @@ static int cmd_status(const struct shell *sh, size_t argc, char **argv)
 	int64_t now = k_uptime_get();
 
 	shell_print(sh, "sensing: %s", sensing_is_running() ? "running" : "stopped");
-	shell_print(sh, "%-16s %-8s %14s %-6s %8s  %s", "name", "status", "value", "unit", "age[s]",
+	shell_print(sh, "%-20s %-8s %14s %-6s %8s  %s", "name", "status", "value", "unit", "age[s]",
 		    "time");
 
 	STRUCT_SECTION_FOREACH(sensing_record, rec) {
@@ -257,7 +257,7 @@ static int cmd_status(const struct shell *sh, size_t argc, char **argv)
 			strftime(time, sizeof(time), "%Y-%m-%dT%H:%M:%SZ", &tm);
 		}
 
-		shell_print(sh, "%-16s %-8s %14s %-6s %8s  %s", r.name, status_str(r.status), value,
+		shell_print(sh, "%-20s %-8s %14s %-6s %8s  %s", r.name, status_str(r.status), value,
 			    r.unit, age, time);
 	}
 

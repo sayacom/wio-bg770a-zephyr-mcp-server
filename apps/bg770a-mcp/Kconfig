@@ -92,6 +92,16 @@ config APP_SOURCE_BUTTON
 	select INPUT
 	select GPIO
 
+config APP_SOURCE_GROVE_KEYS
+	bool "Grove digital inputs (children of grove_keys)"
+	default y
+	depends on $(dt_nodelabel_enabled,grove_keys)
+	select INPUT
+	select GPIO
+	help
+	  Select the devices with a snippet, e.g. -S grove-button or
+	  -S grove-magnet.
+
 endmenu
 
 endmenu
