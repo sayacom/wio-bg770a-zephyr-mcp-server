@@ -1,0 +1,24 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	aliases {
+		baro0 = &grove_bmp280;
+	};
+};
+
+/* センサのドライバが初期化される前に Grove の電源を入れておく */
+&vgrove {
+	regulator-boot-on;
+	startup-delay-us = <10000>;
+};
+
+&grove_i2c {
+	/* BMP280 も bosch,bme280 のドライバで扱える (チップ ID で判別する) */
+	grove_bmp280: bmp280@77 {
+		compatible = "bosch,bme280";
+		reg = <0x77>;
+	};
+};

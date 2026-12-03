@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+#
+# Grove の I2C に BMP280 (Grove Beginner Kit の気圧センサ) をつなぐ
+
+name: grove-bmp280
+append:
+  EXTRA_DTC_OVERLAY_FILE: grove-bmp280.overlay

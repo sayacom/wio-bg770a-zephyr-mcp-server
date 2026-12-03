@@ -77,6 +77,14 @@ config APP_SOURCE_ACCEL
 	  Select the sensor with a snippet, e.g. -S grove-lis3dh or
 	  -S grove-adxl345.
 
+config APP_SOURCE_BAROMETER
+	bool "Barometric pressure sensor (baro0)"
+	default y
+	depends on $(dt_alias_enabled,baro0)
+	select SENSOR
+	help
+	  Select the sensor with a snippet, e.g. -S grove-bmp280.
+
 config APP_SOURCE_BUTTON
 	bool "On-board user button (sw0)"
 	default y
