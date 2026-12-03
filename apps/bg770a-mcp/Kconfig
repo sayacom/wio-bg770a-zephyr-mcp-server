@@ -110,6 +110,21 @@ config APP_SOURCE_BAROMETER
 	help
 	  Select the sensor with a snippet, e.g. -S grove-bmp280.
 
+config APP_SOURCE_HYGROMETER
+	bool "Temperature and humidity sensor (hygro0)"
+	default y
+	depends on $(dt_alias_enabled,hygro0)
+	select SENSOR
+	help
+	  Select the sensor with a snippet, e.g. -S grove-dht11.
+
+config APP_HYGRO_INTERVAL_MS
+	int "Interval between readings of the hygrometer in milliseconds"
+	default 2000
+	depends on APP_SOURCE_HYGROMETER
+	help
+	  The DHT11 fails when it is read more often than once a second.
+
 config APP_SOURCE_BUTTON
 	bool "On-board user button (sw0)"
 	default y

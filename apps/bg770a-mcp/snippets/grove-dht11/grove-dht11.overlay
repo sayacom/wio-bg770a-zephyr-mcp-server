@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	aliases {
+		hygro0 = &grove_dht11;
+	};
+
+	grove_dht11: grove_dht11 {
+		compatible = "aosong,dht";
+		/* D ポートはブザー等で埋まりやすいので A ポートの 1 番 (P0.28) を使う */
+		dio-gpios = <&grove_a 0 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+	};
+};
+
+&vgrove {
+	regulator-boot-on;
+	startup-delay-us = <10000>;
+};

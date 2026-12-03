@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+#
+# Grove の Analog ポート (GPIO として使う) に Grove - Temperature & Humidity Sensor (DHT11) をつなぐ
+
+name: grove-dht11
+append:
+  EXTRA_DTC_OVERLAY_FILE: grove-dht11.overlay
+  EXTRA_CONF_FILE: grove-dht11.conf

@@ -21,6 +21,7 @@ target_sources_ifdef(CONFIG_APP_UNIFIED_ENDPOINT app PRIVATE src/unified_endpoin
 # センサ等のソース (Kconfig で選ぶ)
 target_sources_ifdef(CONFIG_APP_SOURCE_DIE_TEMP app PRIVATE src/sources/die_temp.c)
 target_sources_ifdef(CONFIG_APP_SOURCE_ACCEL app PRIVATE src/sources/accel.c)
+target_sources_ifdef(CONFIG_APP_SOURCE_HYGROMETER app PRIVATE src/sources/hygrometer.c)
 target_sources_ifdef(CONFIG_APP_SOURCE_BAROMETER app PRIVATE src/sources/barometer.c)
 if(CONFIG_APP_SOURCE_BUTTON OR CONFIG_APP_SOURCE_GROVE_KEYS)
   target_sources(app PRIVATE src/sources/keys.c)
