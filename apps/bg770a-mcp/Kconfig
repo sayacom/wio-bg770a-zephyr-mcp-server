@@ -5,6 +5,13 @@ mainmenu "Wio BG770A MCP server"
 
 menu "Application"
 
+config APP_NET_AUTOSTART
+	bool "Connect to the network at boot"
+	default y
+	help
+	  Bring up the PPP interface at boot. Otherwise connect with
+	  "net iface up 1" from the shell.
+
 config APP_SNTP_SERVER
 	string "Primary SNTP server"
 	default "ntp.soracom.io"
