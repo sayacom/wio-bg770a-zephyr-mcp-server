@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+
+# west manifest。Zephyr を v4.5.0 に固定し、Wio BG770A (nRF52840) で使うモジュールだけ取得する。
+#
+# manifest はワークスペースのトップではなくサブディレクトリ (manifest/) に置く。
+# トップに置くと self が zephyr/ を含むモジュールと誤認され、Kconfig の configure に失敗する。
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.5.0
+      import:
+        # nRF52840 で使うものに絞る。必要になったらここに足して `west update`
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_nordic
+          - mbedtls
+          - picolibc
+          - segger
+          - tf-psa-crypto
+
+  self:
+    path: manifest

@@ -1,0 +1,19 @@
+# west が取得するもの (`west update` で再取得できる)
+/.west/
+/zephyr/
+/modules/
+/bootloader/
+/tools/
+
+# Python 仮想環境
+/.venv/
+
+# ビルド出力
+build/
+
+# macOS / エディタ
+.DS_Store
+.vscode/
+
+# ローカル専用のメモ
+*.local.md
