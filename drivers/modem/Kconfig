@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+
+config MODEM_QUECTEL_BG770_PPP
+	bool "Quectel BG770 PPP driver without multiplexer"
+	default y
+	depends on DT_HAS_QUECTEL_BG770_ENABLED
+	depends on !MODEM_CELLULAR
+	depends on NET_L2_PPP
+	depends on PM_DEVICE_RUNTIME
+	select GPIO
+	select MODEM_MODULES
+	select MODEM_CHAT
+	select MODEM_PIPE
+	select MODEM_PPP
+	select MODEM_BACKEND_UART
+	select PM_DEVICE_DRIVER_NEEDS_DEDICATED_WQ
+	help
+	  Driver for the Quectel BG770A which brings up a PPP link over the
+	  main UART without CMUX. The BG770A firmware (BG770AGLAAR02A05_JP)
+	  rejects AT+CMUX and only offers the proprietary AT+EMUX, so the
+	  modem_cellular driver cannot be used. The UART is dedicated to PPP
+	  after dialing; AT commands are not available while connected.
+
+	  The link is started and stopped through the PPP network interface
+	  (net_if_up/net_if_down), which drives the device runtime PM.
+
+if MODEM_QUECTEL_BG770_PPP
+
+config MODEM_QUECTEL_BG770_PPP_APN
+	string "APN"
+	default "soracom.io"
+
+config MODEM_QUECTEL_BG770_PPP_REGISTRATION_TIMEOUT_S
+	int "Network registration timeout in seconds"
+	default 300
+
+config MODEM_QUECTEL_BG770_PPP_RETRY_MAX_DELAY_S
+	int "Maximum delay between connection attempts in seconds"
+	default 60
+
+config MODEM_QUECTEL_BG770_PPP_INIT_PRIORITY
+	int "Init priority"
+	default 90
+
+config MODEM_QUECTEL_BG770_PPP_WORKQ_STACK_SIZE
+	int "Connection work queue stack size"
+	default 2048
+
+module = MODEM_QUECTEL_BG770_PPP
+module-str = Quectel BG770 PPP
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # MODEM_QUECTEL_BG770_PPP
