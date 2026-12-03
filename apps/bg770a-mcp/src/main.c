@@ -10,6 +10,8 @@
 #include <zephyr/net/net_if.h>
 #include <zephyr/net/ppp.h>
 
+#include "mcp.h"
+
 LOG_MODULE_REGISTER(bg770a_mcp, LOG_LEVEL_INF);
 
 int main(void)
@@ -27,6 +29,14 @@ int main(void)
 		ret = net_if_up(iface);
 		if (ret < 0) {
 			LOG_ERR("net_if_up failed: %d", ret);
+		}
+	}
+
+	if (IS_ENABLED(CONFIG_MCP_SERVER)) {
+		int ret = app_mcp_start();
+
+		if (ret < 0) {
+			LOG_ERR("MCP server start failed: %d", ret);
 		}
 	}
 

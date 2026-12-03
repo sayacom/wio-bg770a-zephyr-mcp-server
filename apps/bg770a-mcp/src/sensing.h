@@ -98,8 +98,16 @@ int sensing_output_set(const char *name, bool on, uint32_t duration_ms);
 void sensing_record_set(struct sensing_record *rec, double value);
 void sensing_record_error(struct sensing_record *rec, int err);
 
+/* レコードを一貫した状態でコピーする (どのスレッドからでもよい) */
+void sensing_record_copy(const struct sensing_record *rec, struct sensing_record *out);
+
 /* 名前でレコードを探してコピーする。見つからなければ -ENOENT */
 int sensing_record_get(const char *name, struct sensing_record *out);
+
+/* time_ms (Unix 時刻 ms) を "2026-12-03T10:54:52Z" の形にする */
+void sensing_format_time(int64_t time_ms, char *buf, size_t len);
+
+const char *sensing_status_str(enum sensing_status status);
 
 typedef int (*sensing_fn_t)(void *arg);
 

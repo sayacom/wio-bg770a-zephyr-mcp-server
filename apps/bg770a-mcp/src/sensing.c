@@ -73,18 +73,32 @@ void sensing_record_error(struct sensing_record *rec, int err)
 	record_update(rec, SENSING_ERROR, 0.0, err);
 }
 
+void sensing_record_copy(const struct sensing_record *rec, struct sensing_record *out)
+{
+	k_mutex_lock(&records_lock, K_FOREVER);
+	*out = *rec;
+	k_mutex_unlock(&records_lock);
+}
+
 int sensing_record_get(const char *name, struct sensing_record *out)
 {
 	STRUCT_SECTION_FOREACH(sensing_record, rec) {
 		if (strcmp(rec->name, name) == 0) {
-			k_mutex_lock(&records_lock, K_FOREVER);
-			*out = *rec;
-			k_mutex_unlock(&records_lock);
+			sensing_record_copy(rec, out);
 			return 0;
 		}
 	}
 
 	return -ENOENT;
+}
+
+void sensing_format_time(int64_t time_ms, char *buf, size_t len)
+{
+	time_t t = time_ms / MSEC_PER_SEC;
+	struct tm tm;
+
+	gmtime_r(&t, &tm);
+	strftime(buf, len, "%Y-%m-%dT%H:%M:%SZ", &tm);
 }
 
 bool sensing_is_running(void)
@@ -329,7 +343,7 @@ static void sensing_thread(void *p1, void *p2, void *p3)
 K_THREAD_DEFINE(sensing_tid, CONFIG_APP_SENSING_STACK_SIZE, sensing_thread, NULL, NULL, NULL,
 		CONFIG_APP_SENSING_THREAD_PRIORITY, 0, 0);
 
-static const char *status_str(enum sensing_status status)
+const char *sensing_status_str(enum sensing_status status)
 {
 	switch (status) {
 	case SENSING_OK:
@@ -371,7 +385,7 @@ static int cmd_status(const struct shell *sh, size_t argc, char **argv)
 		char age[12] = "-";
 		char time[32] = "-";
 
-		sensing_record_get(rec->name, &r);
+		sensing_record_copy(rec, &r);
 
 		if (r.status == SENSING_OK) {
 			snprintf(value, sizeof(value), "%.3f", r.value);
@@ -384,14 +398,10 @@ static int cmd_status(const struct shell *sh, size_t argc, char **argv)
 		}
 
 		if (r.time_ms != 0) {
-			time_t t = r.time_ms / MSEC_PER_SEC;
-			struct tm tm;
-
-			gmtime_r(&t, &tm);
-			strftime(time, sizeof(time), "%Y-%m-%dT%H:%M:%SZ", &tm);
+			sensing_format_time(r.time_ms, time, sizeof(time));
 		}
 
-		shell_print(sh, "%-20s %-8s %14s %-6s %8s  %s", r.name, status_str(r.status), value,
+		shell_print(sh, "%-20s %-8s %14s %-6s %8s  %s", r.name, sensing_status_str(r.status), value,
 			    r.unit, age, time);
 	}
 
