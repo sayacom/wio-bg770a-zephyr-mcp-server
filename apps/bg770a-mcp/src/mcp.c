@@ -7,6 +7,7 @@
  *
  * - list_sensors: 全レコードを 1 行ずつ (名前: 値 単位)
  * - get_sensor:   名前を指定して 1 件を JSON で (経過時間と取得時刻つき)
+ * - control:      出力 (LED、ブザー等) を on / off する。duration_ms で自動的に off
  *
  * v4.5 の MCP ライブラリはツールの結果を 255 バイトで切る (mcp_json.h の
  * MCP_MAX_TEXT_LEN) ので、list_sensors は収まらない分を offset で続きから返す。
@@ -233,6 +234,74 @@ static int get_sensor_cb(enum mcp_tool_event_type event, const char *arguments,
 	return respond(execution_token, buf, true);
 }
 
+struct control_args {
+	const char *device;
+	const char *action;
+	int32_t duration_ms;
+};
+
+static const struct json_obj_descr control_args_descr[] = {
+	JSON_OBJ_DESCR_PRIM(struct control_args, device, JSON_TOK_STRING),
+	JSON_OBJ_DESCR_PRIM(struct control_args, action, JSON_TOK_STRING),
+	JSON_OBJ_DESCR_PRIM(struct control_args, duration_ms, JSON_TOK_NUMBER),
+};
+
+static int control_cb(enum mcp_tool_event_type event, const char *arguments,
+		      const char *execution_token)
+{
+	char args_buf[ARGS_MAX_LEN];
+	char buf[RESULT_MAX_LEN + 1];
+	struct control_args args = {0};
+	bool on;
+	int ret;
+
+	if (event == MCP_TOOL_CANCEL_REQUEST) {
+		return cancel_ack(execution_token);
+	}
+
+	if ((arguments == NULL) || (strlen(arguments) >= sizeof(args_buf))) {
+		return respond(execution_token, "Missing or too long arguments", true);
+	}
+
+	strcpy(args_buf, arguments);
+	ret = json_obj_parse(args_buf, strlen(args_buf), control_args_descr,
+			     ARRAY_SIZE(control_args_descr), &args);
+	if ((ret < 0) || (args.device == NULL) || (args.action == NULL)) {
+		return respond(execution_token, "Arguments device and action are required", true);
+	}
+
+	if (strcmp(args.action, "on") == 0) {
+		on = true;
+	} else if (strcmp(args.action, "off") == 0) {
+		on = false;
+	} else {
+		return respond(execution_token, "action must be on or off", true);
+	}
+
+	if (args.duration_ms < 0) {
+		return respond(execution_token, "duration_ms must not be negative", true);
+	}
+
+	ret = sensing_output_set(args.device, on, args.duration_ms);
+	if (ret == -ENOENT) {
+		snprintf(buf, sizeof(buf), "No such device: %s", args.device);
+		return respond(execution_token, buf, true);
+	} else if (ret == -EBUSY) {
+		return respond(execution_token, "Sensing is stopped on the device", true);
+	} else if (ret < 0) {
+		snprintf(buf, sizeof(buf), "Failed to switch %s: %d", args.device, ret);
+		return respond(execution_token, buf, true);
+	}
+
+	if (on && (args.duration_ms > 0)) {
+		snprintf(buf, sizeof(buf), "%s on for %d ms", args.device, args.duration_ms);
+	} else {
+		snprintf(buf, sizeof(buf), "%s %s", args.device, args.action);
+	}
+
+	return respond(execution_token, buf, false);
+}
+
 /*
  * tools/list は全ツールの name / description / inputSchema を 1024 バイト
  * (mcp_json.h の MCP_MAX_JSON_CHUNK_LEN) に詰める。超えると応答が返らないので短く書く
@@ -260,8 +329,42 @@ static struct mcp_tool_record get_sensor_tool = {
 	.callback = get_sensor_cb,
 };
 
+/* 出力の名前は snippet で変わるので、description と inputSchema は起動時に作る */
+static struct mcp_tool_record control_tool = {
+	.metadata = {
+		.name = "control",
+	},
+	.callback = control_cb,
+};
+
+static int control_tool_build(void)
+{
+	struct mcp_tool_metadata *md = &control_tool.metadata;
+	struct out_buf desc = {.buf = md->description, .len = sizeof(md->description)};
+	struct out_buf schema = {.buf = md->input_schema, .len = sizeof(md->input_schema)};
+	bool first = true;
+
+	out_append(&desc, "Switch an output (");
+	out_append(&schema, "{\"type\":\"object\",\"properties\":{\"device\":{\"enum\":[");
+
+	STRUCT_SECTION_FOREACH(sensing_output, out) {
+		out_append(&desc, "%s%s", first ? "" : ", ", out->name);
+		out_append(&schema, "%s\"%s\"", first ? "" : ",", out->name);
+		first = false;
+	}
+
+	out_append(&desc, ") on or off. With duration_ms it turns off again after that time. "
+			  "Grove outputs stop after %d ms anyway.",
+		   CONFIG_APP_GROVE_OUTPUT_MAX_ON_MS);
+	out_append(&schema, "]},\"action\":{\"enum\":[\"on\",\"off\"]},\"duration_ms\":"
+			    "{\"type\":\"integer\"}},\"required\":[\"device\",\"action\"]}");
+
+	return ((desc.pos < desc.len) && (schema.pos < schema.len)) ? 0 : -ENOSPC;
+}
+
 int app_mcp_start(void)
 {
+	int outputs;
 	int ret;
 
 	server = mcp_server_init();
@@ -277,6 +380,13 @@ int app_mcp_start(void)
 	ret = mcp_server_add_tool(server, &list_sensors_tool);
 	if (ret == 0) {
 		ret = mcp_server_add_tool(server, &get_sensor_tool);
+	}
+	STRUCT_SECTION_COUNT(sensing_output, &outputs);
+	if ((ret == 0) && (outputs > 0)) {
+		ret = control_tool_build();
+		if (ret == 0) {
+			ret = mcp_server_add_tool(server, &control_tool);
+		}
 	}
 	if (ret < 0) {
 		return ret;
