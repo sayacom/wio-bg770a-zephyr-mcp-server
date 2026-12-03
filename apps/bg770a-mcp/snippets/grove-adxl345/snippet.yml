@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+#
+# Grove の I2C に ADXL345 (Grove - 3-Axis Digital Accelerometer ±16g) をつなぐ
+
+name: grove-adxl345
+append:
+  EXTRA_DTC_OVERLAY_FILE: grove-adxl345.overlay

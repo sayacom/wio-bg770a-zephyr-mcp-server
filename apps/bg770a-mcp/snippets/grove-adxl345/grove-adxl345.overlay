@@ -1,0 +1,23 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	aliases {
+		accel0 = &grove_adxl345;
+	};
+};
+
+/* センサのドライバが初期化される前に Grove の電源を入れておく */
+&vgrove {
+	regulator-boot-on;
+	startup-delay-us = <10000>;
+};
+
+&grove_i2c {
+	grove_adxl345: adxl345@53 {
+		compatible = "adi,adxl345";
+		reg = <0x53>;
+	};
+};

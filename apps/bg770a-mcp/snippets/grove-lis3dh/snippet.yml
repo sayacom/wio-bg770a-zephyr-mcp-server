@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+#
+# Grove の I2C に LIS3DH (Grove Beginner Kit の 3 軸加速度) をつなぐ
+
+name: grove-lis3dh
+append:
+  EXTRA_DTC_OVERLAY_FILE: grove-lis3dh.overlay

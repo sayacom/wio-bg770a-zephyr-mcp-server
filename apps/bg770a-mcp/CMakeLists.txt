@@ -3,6 +3,9 @@
 
 cmake_minimum_required(VERSION 3.28.0)
 
+# Grove センサ等の snippet (snippets/<name>/)。west build -S <name> で選ぶ
+list(APPEND SNIPPET_ROOT ${CMAKE_CURRENT_LIST_DIR})
+
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(bg770a_mcp)
 
@@ -15,6 +18,7 @@ target_sources(app PRIVATE
 
 # センサ等のソース (Kconfig で選ぶ)
 target_sources_ifdef(CONFIG_APP_SOURCE_DIE_TEMP app PRIVATE src/sources/die_temp.c)
+target_sources_ifdef(CONFIG_APP_SOURCE_ACCEL app PRIVATE src/sources/accel.c)
 target_sources_ifdef(CONFIG_APP_SOURCE_BUTTON app PRIVATE src/sources/button.c)
 
 # SENSING_SOURCE_DEFINE / SENSING_RECORD_DEFINE の置き場所
