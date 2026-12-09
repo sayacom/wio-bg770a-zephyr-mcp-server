@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Seeed Grove - Ultrasonic Distance Sensor (Ultrasonic Ranger).
+
+  Unlike the HC-SR04, the trigger and the echo share a single signal
+  pin (SIG). The driver pulses SIG as an output, then switches it to an
+  input and measures how long the echo pulse stays high.
+
+compatible: "seeed,grove-ultrasonic-ranger"
+
+include: sensor-device.yaml
+
+properties:
+  sig-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      The SIG pin, used both to trigger a measurement and to read the echo.
+
+  echo-timeout-ms:
+    type: int
+    default: 40
+    description: |
+      Maximum time to wait for the end of the echo pulse. The sensor
+      covers up to about 3.5 m, which is a round trip of about 21 ms.

@@ -1,10 +1,12 @@
 # Copyright (c) 2026 Hisaya OKADA
 # SPDX-License-Identifier: Apache-2.0
 
-# ワークスペース直下の boards/ (自作ボード) と drivers/ (自作ドライバ) をビルドシステムに見せる
+# ワークスペース直下の boards/ (自作ボード)、drivers/ (自作ドライバ)、dts/ (そのバインディング) を
+# ビルドシステムに見せる
 name: wio-bg770a
 build:
   cmake: ../drivers
   kconfig: ../drivers/Kconfig
   settings:
     board_root: ..
+    dts_root: ..

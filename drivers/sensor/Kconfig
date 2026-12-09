@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+
+config GROVE_ULTRASONIC_RANGER
+	bool "Seeed Grove - Ultrasonic Distance Sensor"
+	default y
+	depends on DT_HAS_SEEED_GROVE_ULTRASONIC_RANGER_ENABLED
+	depends on SENSOR
+	select GPIO
+	help
+	  Driver for the Grove - Ultrasonic Distance Sensor, which triggers
+	  and returns the echo on a single signal pin. The in-tree hc-sr04
+	  driver needs separate trigger and echo pins and cannot drive it.
