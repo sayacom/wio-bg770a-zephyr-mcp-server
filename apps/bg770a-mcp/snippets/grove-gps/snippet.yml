@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+#
+# Grove の UART に Grove - GPS をつなぐ (NMEA 0183, 9600 bps)
+
+name: grove-gps
+append:
+  EXTRA_DTC_OVERLAY_FILE: grove-gps.overlay

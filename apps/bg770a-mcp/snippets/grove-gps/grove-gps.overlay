@@ -1,0 +1,23 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	aliases {
+		gnss0 = &grove_gnss;
+	};
+};
+
+&vgrove {
+	regulator-boot-on;
+	startup-delay-us = <10000>;
+};
+
+&grove_uart {
+	current-speed = <9600>;
+
+	grove_gnss: gnss {
+		compatible = "gnss-nmea-generic";
+	};
+};

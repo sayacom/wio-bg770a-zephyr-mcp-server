@@ -125,6 +125,14 @@ config APP_HYGRO_INTERVAL_MS
 	help
 	  The DHT11 fails when it is read more often than once a second.
 
+config APP_SOURCE_GNSS
+	bool "GNSS receiver (gnss0)"
+	default y
+	depends on $(dt_alias_enabled,gnss0)
+	select GNSS
+	help
+	  Select the receiver with a snippet, e.g. -S grove-gps.
+
 config APP_SOURCE_BUTTON
 	bool "On-board user button (sw0)"
 	default y
