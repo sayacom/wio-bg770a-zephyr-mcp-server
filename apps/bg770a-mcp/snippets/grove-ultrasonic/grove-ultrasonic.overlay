@@ -1,0 +1,20 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	aliases {
+		distance0 = &grove_ranger;
+	};
+
+	grove_ranger: grove_ranger {
+		compatible = "seeed,grove-ultrasonic-ranger";
+		sig-gpios = <&grove_d 0 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&vgrove {
+	regulator-boot-on;
+	startup-delay-us = <10000>;
+};

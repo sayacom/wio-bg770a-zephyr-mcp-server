@@ -133,6 +133,14 @@ config APP_SOURCE_GNSS
 	help
 	  Select the receiver with a snippet, e.g. -S grove-gps.
 
+config APP_SOURCE_DISTANCE
+	bool "Distance sensor (distance0)"
+	default y
+	depends on $(dt_alias_enabled,distance0)
+	select SENSOR
+	help
+	  Select the sensor with a snippet, e.g. -S grove-ultrasonic.
+
 config APP_SOURCE_BUTTON
 	bool "On-board user button (sw0)"
 	default y

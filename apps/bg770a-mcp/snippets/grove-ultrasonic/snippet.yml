@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Hisaya OKADA
+# SPDX-License-Identifier: Apache-2.0
+#
+# Grove の Digital ポートに Grove - Ultrasonic Distance Sensor をつなぐ
+
+name: grove-ultrasonic
+append:
+  EXTRA_DTC_OVERLAY_FILE: grove-ultrasonic.overlay
