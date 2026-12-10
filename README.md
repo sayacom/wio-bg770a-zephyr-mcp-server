@@ -38,6 +38,9 @@ west packages pip --install
 | `drivers/sensor/grove_ultrasonic_ranger.c` | Grove 超音波距離センサ（SIG 1 本）のドライバ |
 | `dts/bindings/` | 自作ドライバの devicetree バインディング |
 | `apps/bg770a-mcp/` | センサの値を MCP のツールとして返すアプリ |
+| `docs/` | 構成と、BG770A での PPP の扱いの説明 |
+
+詳しくは [docs/architecture.md](docs/architecture.md) と [docs/bg770a-ppp.md](docs/bg770a-ppp.md) を参照。
 
 ## apps/bg770a-mcp
 
