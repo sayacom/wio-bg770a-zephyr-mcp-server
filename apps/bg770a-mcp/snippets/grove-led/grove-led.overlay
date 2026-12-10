@@ -1,0 +1,22 @@
+/*
+ * Copyright (c) 2026 Hisaya OKADA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	/* 子の label が出力の名前になる (src/sources/gpio_outputs.c) */
+	grove_outputs: grove_outputs {
+		compatible = "gpio-leds";
+
+		grove_led: grove_led {
+			/* 別のポートにつなぐなら grove_a に変える */
+			gpios = <&grove_d 0 GPIO_ACTIVE_HIGH>;
+			label = "grove_led";
+		};
+	};
+};
+
+&vgrove {
+	regulator-boot-on;
+	startup-delay-us = <10000>;
+};
